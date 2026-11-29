@@ -1,0 +1,18 @@
+{
+  "resourceType": "Immunization",
+  "id": "somsak-bcg",
+  "status": "completed",
+  "vaccineCode": {
+    "text": "BCG",
+    "coding": [
+      {
+        "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-epi-schedule",
+        "code": "XXU-EPI-BCG",
+        "display": "BCG"
+      }
+    ]
+  },
+  "patient": { "reference": "Patient/somsak" },
+  "occurrenceDateTime": "2025-10-28",
+  "primarySource": false
+}

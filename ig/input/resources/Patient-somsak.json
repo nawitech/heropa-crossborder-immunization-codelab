@@ -1,0 +1,14 @@
+{
+  "resourceType": "Patient",
+  "id": "somsak",
+  "active": true,
+  "name": [
+    {
+      "use": "official",
+      "family": "Sengmany",
+      "given": ["Somsak"]
+    }
+  ],
+  "gender": "male",
+  "birthDate": "2025-10-28"
+}

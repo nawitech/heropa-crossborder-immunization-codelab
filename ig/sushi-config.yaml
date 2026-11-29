@@ -14,9 +14,42 @@ description: A small starter IG for the Crossborder Immunization codelab. It hol
 pages:
   index.md:
     title: Home
-  use-case.md:
-    title: The use case
+  journey.md:
+    title: The journey
+  business-processes.md:
+    title: Business processes
+    community-registration.md:
+      title: Register at the community
+    facility-view.md:
+      title: See the record at the facility
+    decision-logic.md:
+      title: Decision logic
+  views.md:
+    title: Views
+    codelab-views.md:
+      title: Views in the codelab
 menu:
   Home: index.html
-  Use case: use-case.html
+  The journey: journey.html
+  Business processes:
+    Overview: business-processes.html
+    Register at the community: community-registration.html
+    See the record at the facility: facility-view.html
+    Decision logic: decision-logic.html
+  Views:
+    How views work: views.html
+    Views in the codelab: codelab-views.html
   Artifacts: artifacts.html
+resources:
+  Patient/somsak:
+    name: Somsak
+    description: The child in the story, as registered by the community health worker.
+    exampleBoolean: true
+  Immunization/somsak-hepb-bd:
+    name: Somsak, hepatitis B birth dose
+    description: A dose recorded from the scanned card.
+    exampleBoolean: true
+  Immunization/somsak-bcg:
+    name: Somsak, BCG
+    description: A dose recorded from the scanned card.
+    exampleBoolean: true

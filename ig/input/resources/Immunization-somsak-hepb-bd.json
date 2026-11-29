@@ -1,0 +1,18 @@
+{
+  "resourceType": "Immunization",
+  "id": "somsak-hepb-bd",
+  "status": "completed",
+  "vaccineCode": {
+    "text": "Hepatitis B, birth dose",
+    "coding": [
+      {
+        "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-epi-schedule",
+        "code": "XXU-EPI-HEPB-BD",
+        "display": "Hepatitis B, birth dose"
+      }
+    ]
+  },
+  "patient": { "reference": "Patient/somsak" },
+  "occurrenceDateTime": "2025-10-28",
+  "primarySource": false
+}
