@@ -8,6 +8,8 @@
 // file     The file the code goes into, counted from the codelabs folder.
 // after    The code goes on a new line under the line with this text.
 // replace  The code takes the place of the line with this text.
+// create   Makes a new file of the code in the block, when the step has you
+//          create a file. Use create="true". The file must not be there yet.
 // then     Used with replace. The next line is removed too when it starts
 //          with this text.
 // through  Used with replace. Every line down to the one with this text is
@@ -40,7 +42,7 @@ function parseMarker(text) {
   for (const pair of match[1].matchAll(/([a-z]+)="([^"]*)"/g)) {
     spec[pair[1]] = pair[2];
   }
-  if (!spec.file || (!spec.after && !spec.replace)) return undefined;
+  if (!spec.file || (!spec.after && !spec.replace && !spec.create)) return undefined;
   return spec;
 }
 
@@ -120,6 +122,29 @@ async function insertBlock(number) {
   const { spec, code } = block;
   const file = path.join(process.env.CODELAB_DIR || '', spec.file);
   const name = path.basename(file);
+  if (spec.create) {
+    if (fs.existsSync(file)) {
+      const existing = fs.readFileSync(file, 'utf8');
+      await showFile(file);
+      if (existing.trim() === code.trim()) {
+        vscode.window.showInformationMessage(name + ' is already created, with this code.');
+      } else {
+        vscode.window.showWarningMessage(name + ' is already there and is different. Check it against the guide, or use Copy.');
+      }
+      return;
+    }
+    try {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, code.replace(/\n+$/, '') + '\n');
+    } catch (ignored) {
+      vscode.window.showWarningMessage('The file ' + spec.file + ' could not be created. Use Copy and make the file by hand.');
+      return;
+    }
+    const created = await showFile(file);
+    select(created, 0, Math.max(0, created.document.lineCount - 1));
+    vscode.window.showInformationMessage(name + ' is created. Press Ctrl+S to save and build.');
+    return;
+  }
   if (!fs.existsSync(file)) {
     vscode.window.showWarningMessage('The file ' + spec.file + ' is not there. Use Copy and paste the code by hand.');
     return;

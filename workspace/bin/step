@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+#
+# Jumps the codelab to the end of a step, for anyone who falls behind.
+#
+#   step 1 | 2 | 3   put the three files you edit in the state they have at the
+#                    end of that step (each step includes the ones before it)
+#   step reset       go back to the starter versions of all three
+#
+# The files it replaces are copied to ~/backups first.
+
+set -euo pipefail
+
+SOLUTIONS="${SOLUTIONS_DIR:-/opt/codelab/solutions}"
+CONFIGS="$CODELAB_DIR/shared/src/commonMain/composeResources/files/configs"
+REL=shared/src/commonMain/composeResources/files/configs
+FILES=(Questionnaire-PatientRegistration.json PlanDefinition-OnesaInfantSchedule.json Binary-PatientCardConfig.json)
+
+usage() {
+    echo "Use one of these."
+    echo "  step 1    step 2    step 3    step reset"
+    exit 1
+}
+
+backup() {
+    local dir="$HOME/backups/$(date '+%Y%m%d-%H%M%S')"
+    mkdir -p "$dir"
+    for f in "${FILES[@]}"; do cp "$CONFIGS/$f" "$dir/"; done
+    echo "Your previous files are saved in $dir"
+}
+
+case "${1:-}" in
+    1|2|3)
+        [ -d "$SOLUTIONS/step-$1" ] || { echo "No files for step $1."; exit 1; }
+        backup
+        for f in "${FILES[@]}"; do cp "$SOLUTIONS/step-$1/$f" "$CONFIGS/$f"; done
+        echo "Your files are now at the end of step $1. The app is rebuilding."
+        ;;
+    reset)
+        backup
+        for f in "${FILES[@]}"; do git -C "$CODELAB_DIR" checkout -q -- "$REL/$f"; done
+        echo "Your files are back to the starter. The app is rebuilding."
+        ;;
+    *)
+        usage
+        ;;
+esac

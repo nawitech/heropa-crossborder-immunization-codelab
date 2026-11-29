@@ -50,3 +50,7 @@ This serves plain HTTP on localhost, which browsers treat as secure for the came
 - Write for a layperson. No em dashes in any document you write.
 - Do not commit or push unless asked. List the files you changed at the end.
 - Report what passed, what failed and what you could not test.
+
+## Also test: the step command
+
+In the workspace terminal, run `step 1`, `step 2`, `step 3` and `step reset`. Each should print where the backup went, change the three files in `configs/` (the form, the schedule and the card settings), and trigger a rebuild that ends in `BUILD OK`. `step reset` must return all three to how they started. `step 9` should print the usage line.

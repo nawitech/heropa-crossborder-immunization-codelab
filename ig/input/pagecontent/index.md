@@ -14,8 +14,8 @@ This is **not** the full guide. It is a small slice of the [SMART Trust demo imp
 
 | Capability | What it means in the lab | Where you will see it |
 |---|---|---|
-| **Structured data capture** | A registration form is a FHIR Questionnaire. When the community health worker saves it, the Patient is extracted from the answers, so nobody types the same data twice. | [Register at the community](community-registration.html) |
-| **Workflow support** | A PlanDefinition holds the infant vaccine schedule. The app reads it and works out which dose is due when, from the child's date of birth. | [Decision logic](decision-logic.html) |
+| **Structured data capture** | A registration form is a FHIR Questionnaire. When the community health worker saves it, the Patient is extracted from the answers, so nobody types the same data twice. | [Structured data capture](structured-data-capture.html) |
+| **Workflow support** | A PlanDefinition holds the infant vaccine schedule. The app reads it and works out which dose is due when, from the child's date of birth. | [Workflows](workflows.html) |
 | **Mapping codes** | A vaccine on a foreign card carries a different code from the one Onesa uses. A ConceptMap translates one to the other. | [Decision logic](decision-logic.html) |
 | **Checking a card** | A scan of a simulated digital vaccination card is checked against a trust list. Only a genuine card is accepted, and only for the right child. | [Register at the community](community-registration.html) |
 | **Offline first and sync** | The phone keeps working with no connection. When it is back online it sends its data to the server and pulls what others have recorded. | [Register at the community](community-registration.html) |

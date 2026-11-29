@@ -4,6 +4,10 @@ A child was born and vaccinated abroad. The family has come home with the child'
 
 Follow the steps in order. Your instructor will explain as you go.
 
+This lab is a taste, not a full course. Each of the three edits below uses an idea you have met already. The form comes from the structured data capture codelab. The schedule comes from the FHIR engine codelab, where you saw plans and workflows. The screen settings are explained on the Views page of the guide this lab belongs to. Here you change one small thing in each and watch it work on a real phone. Afterwards you can go much further with any of them on your own.
+
+If you change more than one file, click **Save all** at the bottom of the editor. Saving starts a build.
+
 ## 0. Open both screens
 
 You need two screens. The health worker is on your phone. The nurse is in your browser, next to this editor.
@@ -17,6 +21,8 @@ Both lists are empty. That is right.
 
 ## 1. Add a question to the registration form
 
+*How it works:* the form is a FHIR Questionnaire. When you submit it, the app reads the answers and builds the Patient from them, using a template inside the form. That is structured data capture and extraction, so nobody types the same data twice.
+
 1. In the file list, open `configs/Questionnaire-PatientRegistration.json`.
 2. Copy the "Family name" question and paste it under itself.
 3. Change the copy: `linkId` to `place-of-birth` and `text` to `Place of birth`.
@@ -27,6 +33,8 @@ Both lists are empty. That is right.
 
 ## 2. Add a dose to the schedule
 
+*How it works:* the schedule is a PlanDefinition. It is a plan: a list of actions, each with a timing. The app works out when each dose is due from the child's date of birth. This is the workflow idea in its simplest form.
+
 1. Open `configs/PlanDefinition-OnesaInfantSchedule.json`.
 2. Copy the last action (Measles and rubella 1) and paste it after itself.
 3. Change the copy: `id` to `xxu-epi-mr-2`, the title to `Measles and rubella 2`, the code to `XXU-EPI-MR-2`, and the age to `15` months.
@@ -35,6 +43,8 @@ Both lists are empty. That is right.
 ![Screenshot: the new dose in the schedule file](screenshots/02-add-dose.png)
 
 ## 3. Change how a child looks in the list
+
+*How it works:* nothing about this screen is written in code. A configuration file says what the card shows, and the app draws the screen from it. Change the file and the screen follows.
 
 1. Open `configs/Binary-PatientCardConfig.json`.
 2. Find `showGender` and change `true` to `false`.
@@ -89,4 +99,13 @@ gen-dvc --name "Amina Otieno" --dob 2026-11-20 --vaccine hepb,bcg --tamper
 
 ## If you fall behind
 
-Ask your instructor. The lab can be reset to the start with `./lab-init.sh --reset`.
+Type one of these in the **Terminal** tab. The first three put your three files in the state they have at the end of that step. The app rebuilds. Your own versions are copied to `~/backups` first.
+
+| Type | What happens |
+|---|---|
+| `step 1` | The new question is in the form |
+| `step 2` | Step 1, and the new dose is in the schedule |
+| `step 3` | Steps 1 and 2, and the card settings are changed |
+| `step reset` | All three files go back to how they started |
+
+Still stuck? Ask your instructor. The whole lab can be reset with `./lab-init.sh --reset`.

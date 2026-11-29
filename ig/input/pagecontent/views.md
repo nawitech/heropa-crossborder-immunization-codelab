@@ -11,6 +11,22 @@ Four parts work together:
 
 Of these, the view configuration is what you work with in the lab. It is a small file of named settings, each with a type and a value. A setting like `showGender` is a yes or no. A setting like `padding` is a number.
 
+### An example: a dose row
+
+A dose in a child's profile is one row on the screen. Here is how each part is described.
+
+**The query** says which columns to pull from each Immunization. It is written in a standard query language for FHIR data, and each column has a name and a path into the resource:
+
+```json
+{ "name": "vaccineName", "path": "vaccineCode.coding.display.first()" },
+{ "name": "occurrenceDate", "path": "occurrence" },
+{ "name": "immunizationStatus", "path": "status" }
+```
+
+**The component** is the piece of the app that draws one dose: the vaccine name, a date and a status.
+
+**The configuration** then adjusts it. For the dose row it holds two yes or no settings, `showDate` and `showStatus`. Set `showDate` to false and the date disappears from every dose row, with no change to the query or the app.
+
 ### Why bother
 
 The same app can show different things to different users and different programs without a code change. A program that does not record gender hides it by switching one setting off. That is the same idea as the registration form and the schedule: describe it, do not code it.

@@ -1,0 +1,196 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "patient-registration",
+  "url": "http://nawi.ke/fhir/onesa-immunization/Questionnaire/patient-registration",
+  "version": "1.0.0",
+  "name": "PatientRegistrationTemplateExtract",
+  "title": "Register a child",
+  "status": "draft",
+  "experimental": true,
+  "date": "2026-11-29",
+  "publisher": "Nawitech",
+  "subjectType": [
+    "Patient"
+  ],
+  "contained": [
+    {
+      "resourceType": "Patient",
+      "id": "child-patient-template",
+      "active": true,
+      "name": [
+        {
+          "use": "official",
+          "_family": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-templateExtractValue",
+                "valueExpression": {
+                  "language": "text/fhirpath",
+                  "expression": "item.where(linkId='child-family-name').answer.value.first()"
+                }
+              }
+            ]
+          },
+          "_given": [
+            {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-templateExtractValue",
+                  "valueExpression": {
+                    "language": "text/fhirpath",
+                    "expression": "item.where(linkId='child-given-name').answer.value.first()"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "_gender": {
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-templateExtractValue",
+            "valueExpression": {
+              "language": "text/fhirpath",
+              "expression": "item.where(linkId='child-gender').answer.value.code.first()"
+            }
+          }
+        ]
+      },
+      "_birthDate": {
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-templateExtractValue",
+            "valueExpression": {
+              "language": "text/fhirpath",
+              "expression": "item.where(linkId='child-birth-date').answer.value.first()"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "linkId": "page-child",
+      "text": "Register a child",
+      "type": "group",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/questionnaire-item-control",
+                "code": "page"
+              }
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "linkId": "child-registration",
+          "text": "Child",
+          "type": "group",
+          "repeats": false,
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-extractAllocateId",
+              "valueString": "childPatientId"
+            },
+            {
+              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-templateExtract",
+              "extension": [
+                {
+                  "url": "template",
+                  "valueReference": {
+                    "reference": "#child-patient-template"
+                  }
+                },
+                {
+                  "url": "fullUrl",
+                  "valueString": "'urn:uuid:' + %childPatientId"
+                }
+              ]
+            }
+          ],
+          "item": [
+            {
+              "linkId": "child-given-name",
+              "text": "Given name",
+              "type": "string",
+              "required": true
+            },
+            {
+              "linkId": "child-family-name",
+              "text": "Family name",
+              "type": "string",
+              "required": true
+            },
+            {
+              "linkId": "place-of-birth",
+              "text": "Place of birth",
+              "type": "string"
+            },
+            {
+              "linkId": "child-gender",
+              "text": "Gender",
+              "type": "choice",
+              "required": true,
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "http://hl7.org/fhir/administrative-gender",
+                    "code": "male",
+                    "display": "Male"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "http://hl7.org/fhir/administrative-gender",
+                    "code": "female",
+                    "display": "Female"
+                  }
+                }
+              ],
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                  "valueCodeableConcept": {
+                    "coding": [
+                      {
+                        "system": "http://hl7.org/fhir/questionnaire-item-control",
+                        "code": "radio-button",
+                        "display": "Radio Button"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-choiceOrientation",
+                  "valueCode": "horizontal"
+                }
+              ]
+            },
+            {
+              "linkId": "child-birth-date",
+              "text": "Date of birth",
+              "type": "date",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/entryFormat",
+                  "valueString": "d/M/y"
+                },
+                {
+                  "url": "http://ehelse.no/fhir/StructureDefinition/validationtext",
+                  "valueString": "Cannot be a date in the future"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -83,6 +83,7 @@ RUN jar --create --no-manifest --file /opt/codelab/codelab-guide.vsix -C /opt/co
 USER learner
 RUN code-server --install-extension /opt/codelab/codelab-guide.vsix
 
+COPY --chown=learner:learner workspace/solutions /opt/codelab/solutions
 COPY --chmod=755 workspace/bin/ /usr/local/bin/
 
 EXPOSE 8080
