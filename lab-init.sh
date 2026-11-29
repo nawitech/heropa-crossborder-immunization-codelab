@@ -586,8 +586,12 @@ if (( RESET )); then
     compose down --volumes --remove-orphans
 fi
 
-docker image inspect crossborder-codelab-workspace:local >/dev/null 2>&1 \
-    || warn "The workspace image is not built yet. Building it now takes several minutes."
+# The image compose runs is the one WORKSPACE_IMAGE names, in .env or the
+# environment, and the registry image when neither sets it.
+workspace_image="${WORKSPACE_IMAGE:-$(sed -n 's/^WORKSPACE_IMAGE=//p' "$SCRIPT_DIR/.env" 2>/dev/null | tr -d '"' | tail -n 1 || true)}"
+workspace_image="${workspace_image:-ghcr.io/nawitech/crossborder-codelab-workspace:latest}"
+docker image inspect "$workspace_image" >/dev/null 2>&1 \
+    || warn "The workspace image $workspace_image is not on this machine. Run provision-heropa.sh with GHCR_USER and GHCR_TOKEN set to pull it."
 
 info "Starting the lab"
 compose up -d --build --remove-orphans

@@ -179,12 +179,17 @@ build_images() {
     if docker image inspect "$workspace_image" >/dev/null 2>&1; then
         log "image $workspace_image is already pulled"
     else
+        # sudo -E keeps the learner's home folder, so a login made here would
+        # create ~/.docker owned by root and break docker for the learner. The
+        # sign-in goes to a folder of its own, which is removed after the pull.
+        local docker_config
+        docker_config="$(mktemp -d)"
         if [ -n "${GHCR_USER:-}" ] && [ -n "${GHCR_TOKEN:-}" ]; then
             log "signing in to ghcr.io as $GHCR_USER"
-            printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            printf '%s' "$GHCR_TOKEN" | DOCKER_CONFIG="$docker_config" docker login ghcr.io -u "$GHCR_USER" --password-stdin
         fi
         log "pulling the workspace image $workspace_image"
-        if ! docker pull "$workspace_image"; then
+        if ! DOCKER_CONFIG="$docker_config" docker pull "$workspace_image"; then
             if [ -d "$SCRIPT_DIR/player-local/player-reference" ]; then
                 # A copy of the app was put next to this script by hand. This is
                 # the slow way, around fifteen minutes on the lab VM.
@@ -195,7 +200,7 @@ build_images() {
                 exit 1
             fi
         fi
-        docker logout ghcr.io >/dev/null 2>&1 || true
+        rm -rf "$docker_config"
     fi
 
     log "building the FHIR gateway image"
