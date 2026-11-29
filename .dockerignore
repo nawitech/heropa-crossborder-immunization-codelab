@@ -1,0 +1,5 @@
+.env
+certs
+letsencrypt
+backend/rendered
+.git

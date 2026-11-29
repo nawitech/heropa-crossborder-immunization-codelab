@@ -1,0 +1,83 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "product-to-onesa-epi",
+  "url": "http://nawi.ke/fhir/onesa-immunization/ConceptMap/product-to-onesa-epi",
+  "name": "ProductToOnesaEpi",
+  "status": "draft",
+  "sourceUri": "http://nawi.ke/fhir/onesa-immunization/ValueSet/vaccine-product",
+  "targetUri": "http://nawi.ke/fhir/onesa-immunization/ValueSet/onesa-epi-schedule",
+  "group": [
+    {
+      "source": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/vaccine-product",
+      "target": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-epi-schedule",
+      "element": [
+        {
+          "code": "08",
+          "display": "Hepatitis B, paediatric",
+          "target": [
+            {
+              "code": "XXU-EPI-HEPB-BD",
+              "display": "Hepatitis B, birth dose",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "19",
+          "display": "BCG",
+          "target": [
+            {
+              "code": "XXU-EPI-BCG",
+              "display": "BCG",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "102",
+          "display": "DTP-HepB-Hib",
+          "target": [
+            {
+              "code": "XXU-EPI-PENTA-1",
+              "display": "Pentavalent 1",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "02",
+          "display": "Oral polio",
+          "target": [
+            {
+              "code": "XXU-EPI-OPV-1",
+              "display": "Oral polio 1",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "133",
+          "display": "Pneumococcal conjugate",
+          "target": [
+            {
+              "code": "XXU-EPI-PCV-1",
+              "display": "Pneumococcal 1",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "04",
+          "display": "Measles and rubella",
+          "target": [
+            {
+              "code": "XXU-EPI-MR-1",
+              "display": "Measles and rubella 1",
+              "equivalence": "equivalent"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "vaccine-product",
+  "url": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/vaccine-product",
+  "name": "VaccineProduct",
+  "title": "Vaccine products on the card",
+  "status": "draft",
+  "content": "complete",
+  "caseSensitive": true,
+  "concept": [
+    {
+      "code": "08",
+      "display": "Hepatitis B, paediatric"
+    },
+    {
+      "code": "19",
+      "display": "BCG"
+    },
+    {
+      "code": "102",
+      "display": "DTP-HepB-Hib"
+    },
+    {
+      "code": "02",
+      "display": "Oral polio"
+    },
+    {
+      "code": "133",
+      "display": "Pneumococcal conjugate"
+    },
+    {
+      "code": "04",
+      "display": "Measles and rubella"
+    }
+  ]
+}

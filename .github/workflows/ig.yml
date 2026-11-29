@@ -1,0 +1,37 @@
+name: Publish the IG
+
+on:
+  push:
+    branches: [main]
+    paths: ['ig/**', '.github/workflows/ig.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: hl7fhir/ig-publisher-base:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the IG
+        working-directory: ig
+        run: |
+          mkdir -p input-cache
+          curl -fsSL -o input-cache/publisher.jar https://github.com/HL7/fhir-ig-publisher/releases/latest/download/publisher.jar
+          java -Xmx3g -jar input-cache/publisher.jar -ig .
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ig/output
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

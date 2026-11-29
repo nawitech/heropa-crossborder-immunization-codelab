@@ -1,0 +1,22 @@
+id: nawi.onesa.immunization
+canonical: http://nawi.ke/fhir/onesa-immunization
+name: OnesaImmunizationStarter
+title: Onesa Immunization Starter
+status: draft
+version: 0.1.0
+fhirVersion: 4.0.1
+copyrightYear: 2026+
+releaseLabel: ci-build
+publisher:
+  name: Nawitech
+  url: https://nawi.ke
+description: A small starter IG for the Crossborder Immunization codelab. It holds the configuration the OHS Player Client application reads for Onesa.
+pages:
+  index.md:
+    title: Home
+  use-case.md:
+    title: The use case
+menu:
+  Home: index.html
+  Use case: use-case.html
+  Artifacts: artifacts.html

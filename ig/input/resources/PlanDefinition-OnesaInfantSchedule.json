@@ -1,0 +1,205 @@
+{
+  "resourceType": "PlanDefinition",
+  "id": "onesa-infant-schedule",
+  "url": "http://nawi.ke/fhir/onesa-immunization/PlanDefinition/onesa-infant-schedule",
+  "name": "OnesaInfantSchedule",
+  "title": "Onesa infant immunization schedule",
+  "status": "draft",
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/plan-definition-type",
+        "code": "clinical-protocol"
+      }
+    ]
+  },
+  "description": "The routine schedule for a child in Onesa. Learners edit this file: move a dose, or add MR 2 at 15 months.",
+  "action": [
+    {
+      "id": "xxu-epi-hepb-bd",
+      "title": "Hepatitis B, birth dose",
+      "description": "Due at birth",
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-epi-schedule",
+              "code": "XXU-EPI-HEPB-BD",
+              "display": "Hepatitis B, birth dose"
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "kind": "applicability",
+          "expression": {
+            "language": "text/fhirpath",
+            "expression": "%patient.birthDate.exists()"
+          }
+        }
+      ],
+      "timingAge": {
+        "value": 0,
+        "unit": "days",
+        "system": "http://unitsofmeasure.org",
+        "code": "day"
+      }
+    },
+    {
+      "id": "xxu-epi-bcg",
+      "title": "BCG",
+      "description": "Due at birth",
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-epi-schedule",
+              "code": "XXU-EPI-BCG",
+              "display": "BCG"
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "kind": "applicability",
+          "expression": {
+            "language": "text/fhirpath",
+            "expression": "%patient.birthDate.exists()"
+          }
+        }
+      ],
+      "timingAge": {
+        "value": 0,
+        "unit": "days",
+        "system": "http://unitsofmeasure.org",
+        "code": "day"
+      }
+    },
+    {
+      "id": "xxu-epi-penta-1",
+      "title": "Pentavalent 1",
+      "description": "Due at 6 weeks",
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-epi-schedule",
+              "code": "XXU-EPI-PENTA-1",
+              "display": "Pentavalent 1"
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "kind": "applicability",
+          "expression": {
+            "language": "text/fhirpath",
+            "expression": "%patient.birthDate.exists()"
+          }
+        }
+      ],
+      "timingAge": {
+        "value": 6,
+        "unit": "weeks",
+        "system": "http://unitsofmeasure.org",
+        "code": "wk"
+      }
+    },
+    {
+      "id": "xxu-epi-opv-1",
+      "title": "Oral polio 1",
+      "description": "Due at 6 weeks",
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-epi-schedule",
+              "code": "XXU-EPI-OPV-1",
+              "display": "Oral polio 1"
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "kind": "applicability",
+          "expression": {
+            "language": "text/fhirpath",
+            "expression": "%patient.birthDate.exists()"
+          }
+        }
+      ],
+      "timingAge": {
+        "value": 6,
+        "unit": "weeks",
+        "system": "http://unitsofmeasure.org",
+        "code": "wk"
+      }
+    },
+    {
+      "id": "xxu-epi-pcv-1",
+      "title": "Pneumococcal 1",
+      "description": "Due at 6 weeks",
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-epi-schedule",
+              "code": "XXU-EPI-PCV-1",
+              "display": "Pneumococcal 1"
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "kind": "applicability",
+          "expression": {
+            "language": "text/fhirpath",
+            "expression": "%patient.birthDate.exists()"
+          }
+        }
+      ],
+      "timingAge": {
+        "value": 6,
+        "unit": "weeks",
+        "system": "http://unitsofmeasure.org",
+        "code": "wk"
+      }
+    },
+    {
+      "id": "xxu-epi-mr-1",
+      "title": "Measles and rubella 1",
+      "description": "Due at 9 months",
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-epi-schedule",
+              "code": "XXU-EPI-MR-1",
+              "display": "Measles and rubella 1"
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "kind": "applicability",
+          "expression": {
+            "language": "text/fhirpath",
+            "expression": "%patient.birthDate.exists()"
+          }
+        }
+      ],
+      "timingAge": {
+        "value": 9,
+        "unit": "months",
+        "system": "http://unitsofmeasure.org",
+        "code": "mo"
+      }
+    }
+  ]
+}

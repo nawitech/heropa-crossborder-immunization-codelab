@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Prints a simulated Digital Vaccination Certificate (DVC) as a QR code.
+
+The card is made up for the lab. It is signed by the "Taifafeki lab issuer"
+key, and the app trusts only that key, through the bundled trust list.
+
+  gen-dvc --name "Amina Otieno" --dob 2026-11-20 --vaccine hepb,bcg
+  gen-dvc --name "Amina Otieno" --dob 2026-11-20 --vaccine hepb,bcg --tamper
+
+--tamper changes the card after it was signed, so the app must refuse it.
+The QR also goes to ~/dvc/ as a picture, and the HC1: text is printed under it
+for pasting when the camera cannot read the screen.
+"""
+import argparse, base64, os, sys, zlib, datetime, json
+import cbor2, base45, qrcode
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from pycose.messages import Sign1Message
+from pycose.keys import EC2Key
+from pycose.headers import Algorithm, KID
+from pycose.algorithms import Es256
+from pycose.keys.curves import P256
+
+ISSUER = "Taifafeki lab issuer"
+KID_VALUE = b"taifafeki-lab-1"
+KEY_DIR = os.environ.get("DVC_KEY_DIR", os.path.expanduser("~/.dvc"))
+
+# CVX product codes carried on the card. The lab's ConceptMap turns each one
+# into an Onesa dose code, for example 08 into XXU-EPI-HEPB-BD.
+PRODUCTS = {
+    "hepb": ("08", "Hepatitis B, paediatric"),
+    "bcg":  ("19", "BCG"),
+    "penta": ("102", "DTP-HepB-Hib"),
+    "opv":  ("02", "Oral polio"),
+    "pcv":  ("133", "Pneumococcal conjugate"),
+    "mr":   ("04", "Measles and rubella"),
+}
+
+def load_key():
+    """One key for the lab, made on first use. The public half is what the
+    app's trust list holds (see trust-list.json in the app config)."""
+    os.makedirs(KEY_DIR, exist_ok=True)
+    path = os.path.join(KEY_DIR, "issuer.pem")
+    if not os.path.exists(path):
+        k = ec.generate_private_key(ec.SECP256R1())
+        with open(path, "wb") as f:
+            f.write(k.private_bytes(serialization.Encoding.PEM,
+                    serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    with open(path, "rb") as f:
+        k = serialization.load_pem_private_key(f.read(), None)
+    n = k.private_numbers()
+    return EC2Key(crv=P256, d=n.private_value.to_bytes(32, "big"),
+                  x=n.public_numbers.x.to_bytes(32, "big"),
+                  y=n.public_numbers.y.to_bytes(32, "big"))
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--name", help='child name, for example "Amina Otieno"')
+    ap.add_argument("--dob", help="date of birth, YYYY-MM-DD")
+    ap.add_argument("--export-trust", metavar="FILE", help="write the public key as the app's trust list and stop")
+    ap.add_argument("--vaccine", default="hepb,bcg", help="comma list: " + ",".join(PRODUCTS))
+    ap.add_argument("--tamper", action="store_true", help="change the card after signing")
+    a = ap.parse_args()
+
+    if a.export_trust:
+        k = load_key()
+        b64 = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+        with open(a.export_trust, "w") as f:
+            json.dump({"issuers": [{"name": ISSUER, "kid": KID_VALUE.decode(), "alg": "ES256",
+                                    "x": b64(k.x), "y": b64(k.y)}]}, f, indent=2)
+        print("Wrote the trust list to " + a.export_trust)
+        return
+    if not (a.name and a.dob):
+        ap.error("--name and --dob are required")
+    try:
+        dob = datetime.date.fromisoformat(a.dob)
+    except ValueError:
+        sys.exit("--dob must look like 2026-11-20")
+    names = [v.strip() for v in a.vaccine.split(",") if v.strip()]
+    bad = [v for v in names if v not in PRODUCTS]
+    if bad:
+        sys.exit("Unknown vaccine %s. Use: %s" % (", ".join(bad), ", ".join(PRODUCTS)))
+    parts = a.name.split()
+    given, family = " ".join(parts[:-1]) or parts[0], parts[-1]
+
+    doses = [{"vp": PRODUCTS[v][0], "mp": PRODUCTS[v][1], "dn": 1, "sd": 1,
+              "dt": dob.isoformat(), "co": "TFK", "is": ISSUER} for v in names]
+    now = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
+    payload = {1: ISSUER, 6: now, 4: now + 5 * 365 * 86400,
+               -260: {1: {"ver": "1.0.0", "nam": {"fn": family, "gn": given},
+                          "dob": dob.isoformat(), "v": doses}}}
+
+    msg = Sign1Message(phdr={Algorithm: Es256, KID: KID_VALUE}, payload=cbor2.dumps(payload))
+    msg.key = load_key()
+    signed = bytearray(msg.encode())
+    if a.tamper:
+        # Flip a byte near the end, inside the signature, so the card is
+        # still readable but no longer verifies.
+        signed[-5] ^= 0xFF
+    text = "HC1:" + base45.b45encode(zlib.compress(bytes(signed), 9)).decode()
+
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_L, border=2)
+    qr.add_data(text)
+    qr.make(fit=True)
+    out = os.path.expanduser("~/dvc")
+    os.makedirs(out, exist_ok=True)
+    png = os.path.join(out, a.name.lower().replace(" ", "-") + ("-tampered" if a.tamper else "") + ".png")
+    qr.make_image().save(png)
+
+    print()
+    print("  Vaccination card for %s, born %s" % (a.name, a.dob))
+    print("  Doses on the card: %s%s" % (", ".join(names), "   (TAMPERED, the app should refuse it)" if a.tamper else ""))
+    print()
+    qr.print_ascii(invert=True)
+    print()
+    print("  Scan it with the phone camera in the app. Picture saved to %s" % png)
+    print("  If the camera cannot read the screen, paste this text in the app instead:")
+    print()
+    print(text)
+    print()
+
+if __name__ == "__main__":
+    main()

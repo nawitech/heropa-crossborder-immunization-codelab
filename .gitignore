@@ -1,0 +1,16 @@
+.env
+certs/
+letsencrypt/
+backend/rendered/
+nginx/html/qr/
+.gradle/
+.claude/
+.DS_Store
+player-local/
+
+# IG build output
+ig/input-cache/
+ig/output/
+ig/temp/
+ig/template/
+ig/fsh-generated/
