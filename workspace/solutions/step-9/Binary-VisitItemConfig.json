@@ -1,0 +1,26 @@
+{
+  "resourceType": "http://ohs.dev/StructureDefinition/ViewConfig",
+  "viewType": "VisitItem",
+  "property": [
+    {
+      "name": "heading",
+      "type": "string",
+      "valueString": "Monthly visits"
+    },
+    {
+      "name": "showDueDate",
+      "type": "boolean",
+      "valueBoolean": true
+    },
+    {
+      "name": "showStatus",
+      "type": "boolean",
+      "valueBoolean": true
+    },
+    {
+      "name": "highlightOverdue",
+      "type": "boolean",
+      "valueBoolean": true
+    }
+  ]
+}

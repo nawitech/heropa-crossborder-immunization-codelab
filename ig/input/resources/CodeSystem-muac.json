@@ -1,0 +1,25 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "muac",
+  "url": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/muac",
+  "name": "Muac",
+  "title": "MUAC colour",
+  "status": "draft",
+  "content": "complete",
+  "caseSensitive": true,
+  "description": "The colour band of a mid-upper arm circumference reading.",
+  "concept": [
+    {
+      "code": "green",
+      "display": "Green"
+    },
+    {
+      "code": "yellow",
+      "display": "Yellow"
+    },
+    {
+      "code": "red",
+      "display": "Red"
+    }
+  ]
+}

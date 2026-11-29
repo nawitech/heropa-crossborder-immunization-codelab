@@ -54,3 +54,16 @@ This serves plain HTTP on localhost, which browsers treat as secure for the came
 ## Also test: the step command
 
 In the workspace terminal, run `step 1`, `step 2`, `step 3` and `step reset`. Each should print where the backup went, change the three files in `configs/` (the form, the schedule and the card settings), and trigger a rebuild that ends in `BUILD OK`. `step reset` must return all three to how they started. `step 9` should print the usage line.
+
+## Also test: the monthly visits workflow (steps 7 to 10 of the manual)
+
+This is new app code, so it needs a full build and a walk-through.
+
+1. Build the app. New code: `ScheduleService.visits`, `VisitConfig.kt`, `VisitsCard.kt`, the Record visit route in `App.kt`, `submitVisitCheck` in `QuestionnaireService.kt`, and `Encounter` in the sync list in `AppFhirSyncTask.kt`.
+2. In the workspace Terminal, run `step 9`. It creates the three visit files. Wait for `BUILD OK`.
+3. Register a child with date of birth 15/09/2026. The Monthly visits card should show five visits, the first two Overdue.
+4. Tap Record visit, fill in the form (answer yes to symptoms to see the extra question), Submit. Visit 1 should say Done.
+5. Sync on the phone, sync in the nurse browser. The nurse should see Visit 1 Done and no Record visit button.
+6. **Check the gateway lets an Encounter through.** It is a new resource type for the sync and the gateway rules. If the upload fails, or the sync stops working for Patients and Immunizations too, tell me before anything else. That is the main risk.
+7. Check the extracted Encounter: it should have `period.start` set from the date answered in the form, `status` finished and the type code `routine-visit`.
+8. Run `step 7`, `step 8`, `step 3` and `step reset` and check the files appear and disappear, and the card goes back.

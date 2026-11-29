@@ -1,0 +1,124 @@
+{
+  "resourceType": "PlanDefinition",
+  "id": "onesa-routine-visits",
+  "url": "http://nawi.ke/fhir/onesa-immunization/PlanDefinition/onesa-routine-visits",
+  "name": "OnesaRoutineVisits",
+  "title": "Onesa monthly child visits",
+  "status": "draft",
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/plan-definition-type",
+        "code": "clinical-protocol"
+      }
+    ]
+  },
+  "description": "A routine visit once a month for the first five months.",
+  "action": [
+    {
+      "id": "xxu-visit-1",
+      "title": "Visit 1",
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-visit-schedule",
+              "code": "XXU-VISIT-1",
+              "display": "Visit 1"
+            }
+          ]
+        }
+      ],
+      "timingAge": {
+        "value": 1,
+        "unit": "months",
+        "system": "http://unitsofmeasure.org",
+        "code": "mo"
+      }
+    },
+    {
+      "id": "xxu-visit-2",
+      "title": "Visit 2",
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-visit-schedule",
+              "code": "XXU-VISIT-2",
+              "display": "Visit 2"
+            }
+          ]
+        }
+      ],
+      "timingAge": {
+        "value": 2,
+        "unit": "months",
+        "system": "http://unitsofmeasure.org",
+        "code": "mo"
+      }
+    },
+    {
+      "id": "xxu-visit-3",
+      "title": "Visit 3",
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-visit-schedule",
+              "code": "XXU-VISIT-3",
+              "display": "Visit 3"
+            }
+          ]
+        }
+      ],
+      "timingAge": {
+        "value": 3,
+        "unit": "months",
+        "system": "http://unitsofmeasure.org",
+        "code": "mo"
+      }
+    },
+    {
+      "id": "xxu-visit-4",
+      "title": "Visit 4",
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-visit-schedule",
+              "code": "XXU-VISIT-4",
+              "display": "Visit 4"
+            }
+          ]
+        }
+      ],
+      "timingAge": {
+        "value": 4,
+        "unit": "months",
+        "system": "http://unitsofmeasure.org",
+        "code": "mo"
+      }
+    },
+    {
+      "id": "xxu-visit-5",
+      "title": "Visit 5",
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-visit-schedule",
+              "code": "XXU-VISIT-5",
+              "display": "Visit 5"
+            }
+          ]
+        }
+      ],
+      "timingAge": {
+        "value": 5,
+        "unit": "months",
+        "system": "http://unitsofmeasure.org",
+        "code": "mo"
+      }
+    }
+  ]
+}

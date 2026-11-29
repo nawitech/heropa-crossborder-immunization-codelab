@@ -30,6 +30,8 @@ pages:
       title: Register at the community
     facility-view.md:
       title: See the record at the facility
+    routine-visits.md:
+      title: Monthly visits
     decision-logic.md:
       title: Decision logic
 menu:
@@ -44,9 +46,16 @@ menu:
     Overview: business-processes.html
     Register at the community: community-registration.html
     See the record at the facility: facility-view.html
+    Monthly visits: routine-visits.html
     Decision logic: decision-logic.html
   Artifacts: artifacts.html
 resources:
+  PlanDefinition/onesa-routine-visits:
+    name: Onesa monthly child visits
+    description: The plan for a routine visit once a month for five months. Learners build this in the second half of the lab.
+  Questionnaire/visit-check:
+    name: Record a visit
+    description: The short form a health worker fills in at a routine visit. Learners build this in the second half of the lab.
   Patient/somsak:
     name: Somsak
     description: The child in the story, as registered by the community health worker.

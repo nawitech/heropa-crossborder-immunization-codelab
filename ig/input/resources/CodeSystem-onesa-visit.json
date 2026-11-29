@@ -1,0 +1,17 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "onesa-visit",
+  "url": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-visit",
+  "name": "OnesaVisit",
+  "title": "Onesa visit types",
+  "status": "draft",
+  "content": "complete",
+  "caseSensitive": true,
+  "description": "The kinds of visit recorded as an Encounter.",
+  "concept": [
+    {
+      "code": "routine-visit",
+      "display": "Routine child visit"
+    }
+  ]
+}

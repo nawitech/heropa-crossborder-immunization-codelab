@@ -1,0 +1,33 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "onesa-visit-schedule",
+  "url": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-visit-schedule",
+  "name": "OnesaVisitSchedule",
+  "title": "Onesa monthly visit schedule",
+  "status": "draft",
+  "content": "complete",
+  "caseSensitive": true,
+  "description": "The visits in the monthly child visit plan.",
+  "concept": [
+    {
+      "code": "XXU-VISIT-1",
+      "display": "Visit 1"
+    },
+    {
+      "code": "XXU-VISIT-2",
+      "display": "Visit 2"
+    },
+    {
+      "code": "XXU-VISIT-3",
+      "display": "Visit 3"
+    },
+    {
+      "code": "XXU-VISIT-4",
+      "display": "Visit 4"
+    },
+    {
+      "code": "XXU-VISIT-5",
+      "display": "Visit 5"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ It follows the layout of the other Heropa codelab repositories. `lab-init.sh`, `
 
 A child was born and vaccinated abroad and comes home to Onesa with a digital vaccination card (DVC). The learner is the community health worker. They register the child in the OHS Player Client application, see the vaccine schedule, scan the card, and every dose on it is marked as given. A nurse login on a laptop sees the same child and doses, read only, after both sides have synced.
 
-Learners edit three small things (the registration Questionnaire, the infant PlanDefinition and a view configuration), build the app, and use it on their phone. The phone is the health worker. The App preview next to the editor is the nurse.
+Learners edit three small things (the registration Questionnaire, the infant PlanDefinition and a view configuration), build the app, and use it on their phone. In the second half they add a workflow of their own: a monthly visit PlanDefinition, a short visit Questionnaire and a configuration for the visits card. The phone is the health worker. The App preview next to the editor is the nurse.
 
 The IG that explains the use case, the journey and the concepts is in `ig/` and is published to GitHub Pages.
 
@@ -41,6 +41,7 @@ The app is a web build of the OHS Player Client application. `codelab-watch` reb
 |---|---|
 | `gen-dvc` | Prints a signed digital vaccination card as a QR code in the terminal, and saves a PNG. `--tamper` changes it after signing. |
 | `step 1`, `2`, `3`, `reset` | Puts the three files a learner edits in the state they have at the end of that step. Backups go to `~/backups`. |
+| `step 7`, `8`, `9` | Steps 1 to 3 plus the files created in the second half of the lab |
 | `build`, `build-log` | Build the app now, and show the log |
 | `codelab-watch` | Rebuilds on save. Started by the entrypoint. |
 

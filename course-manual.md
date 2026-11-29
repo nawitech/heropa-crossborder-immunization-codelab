@@ -61,7 +61,7 @@ Both lists are empty. That is right.
    - Family name: `Otieno`
    - Place of birth: anything
    - Gender: Female
-   - Date of birth: `20/11/2026`
+   - Date of birth: `15/09/2026`
 3. Tap Review, then Submit. Open Amina. Her vaccine schedule is there, with your new dose.
 
 ![Screenshot: the registration form on the phone](screenshots/04-register.png)
@@ -71,7 +71,7 @@ Both lists are empty. That is right.
 1. In the editor, open the terminal and run:
 
    ```
-   gen-dvc --name "Amina Otieno" --dob 2026-11-20 --vaccine hepb,bcg
+   gen-dvc --name "Amina Otieno" --dob 2026-09-15 --vaccine hepb,bcg
    ```
 
 2. On your phone, in Amina's profile, tap Scan vaccination card. Point the camera at the QR code in the terminal.
@@ -89,23 +89,337 @@ No camera? Copy the `HC1:` text under the code and paste it into the app.
 
 ![Screenshot: the nurse view with Amina](screenshots/06-nurse.png)
 
+## 7. Add a monthly visit plan
+
+*How it works:* this is a second plan, so a second workflow. The first plan lists vaccine doses. This one lists routine visits, one a month for five months. The app reads it the same way and shows a card on the child's profile. No code changes.
+
+1. Click **Insert** on the block below. It creates `configs/PlanDefinition-RoutineVisits.json`, with visits 1 and 2.
+
+<!-- codelab-insert file="shared/src/commonMain/composeResources/files/configs/PlanDefinition-RoutineVisits.json" create="true" -->
+```json
+{
+  "resourceType": "PlanDefinition",
+  "id": "onesa-routine-visits",
+  "url": "http://nawi.ke/fhir/onesa-immunization/PlanDefinition/onesa-routine-visits",
+  "name": "OnesaRoutineVisits",
+  "title": "Onesa monthly child visits",
+  "status": "draft",
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/plan-definition-type",
+        "code": "clinical-protocol"
+      }
+    ]
+  },
+  "description": "A routine visit once a month for the first five months.",
+  "action": [
+    {
+      "id": "xxu-visit-1",
+      "title": "Visit 1",
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-visit-schedule",
+              "code": "XXU-VISIT-1",
+              "display": "Visit 1"
+            }
+          ]
+        }
+      ],
+      "timingAge": {
+        "value": 1,
+        "unit": "months",
+        "system": "http://unitsofmeasure.org",
+        "code": "mo"
+      }
+    },
+    {
+      "id": "xxu-visit-2",
+      "title": "Visit 2",
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-visit-schedule",
+              "code": "XXU-VISIT-2",
+              "display": "Visit 2"
+            }
+          ]
+        }
+      ],
+      "timingAge": {
+        "value": 2,
+        "unit": "months",
+        "system": "http://unitsofmeasure.org",
+        "code": "mo"
+      }
+    }
+  ]
+}
+```
+
+2. Add the other three visits. Copy the last action and paste it after itself. Change `id` to `xxu-visit-3`, the title to `Visit 3`, the code to `XXU-VISIT-3` and the age `value` to `3`. Do the same for visits 4 and 5.
+3. Click **Save all** and wait for `BUILD OK`.
+4. On your phone, reload the app and open Amina. A **Monthly visits** card lists five visits. The first two say Overdue, because Amina is about eleven weeks old.
+
+![Screenshot: the monthly visits card](screenshots/07-visits-card.png)
+
+## 8. Add a visit form
+
+*How it works:* the same idea as the registration form in step 1. The form is a Questionnaire, and when you submit it a template turns the answers into a record. Here the record is an Encounter, which is FHIR's record of a visit. The lab keeps the visit and its date. The other answers are asked in the form. To keep them too, you would extract them in the same way.
+
+1. Click **Insert** on the block below. It creates `configs/Questionnaire-VisitCheck.json`.
+
+<!-- codelab-insert file="shared/src/commonMain/composeResources/files/configs/Questionnaire-VisitCheck.json" create="true" -->
+```json
+{
+  "resourceType": "Questionnaire",
+  "id": "visit-check",
+  "url": "http://nawi.ke/fhir/onesa-immunization/Questionnaire/visit-check",
+  "name": "VisitCheck",
+  "title": "Record a visit",
+  "status": "draft",
+  "subjectType": [
+    "Patient"
+  ],
+  "contained": [
+    {
+      "resourceType": "Encounter",
+      "id": "visit-encounter-template",
+      "status": "finished",
+      "class": {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        "code": "AMB",
+        "display": "ambulatory"
+      },
+      "type": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-visit",
+              "code": "routine-visit",
+              "display": "Routine child visit"
+            }
+          ],
+          "text": "Routine child visit"
+        }
+      ],
+      "period": {
+        "_start": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-templateExtractValue",
+              "valueExpression": {
+                "language": "text/fhirpath",
+                "expression": "item.where(linkId='visit-date').answer.value.first()"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "item": [
+    {
+      "linkId": "visit",
+      "text": "Record a visit",
+      "type": "group",
+      "repeats": false,
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-extractAllocateId",
+          "valueString": "visitId"
+        },
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-templateExtract",
+          "extension": [
+            {
+              "url": "template",
+              "valueReference": {
+                "reference": "#visit-encounter-template"
+              }
+            },
+            {
+              "url": "fullUrl",
+              "valueString": "'urn:uuid:' + %visitId"
+            }
+          ]
+        }
+      ],
+      "item": [
+        {
+          "linkId": "visit-date",
+          "text": "Date of visit",
+          "type": "date",
+          "required": true,
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/entryFormat",
+              "valueString": "d/M/y"
+            }
+          ]
+        },
+        {
+          "linkId": "immunized",
+          "text": "Has the child had all the vaccines due so far?",
+          "type": "boolean"
+        },
+        {
+          "linkId": "muac",
+          "text": "MUAC colour",
+          "type": "choice",
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/muac",
+                "code": "green",
+                "display": "Green"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/muac",
+                "code": "yellow",
+                "display": "Yellow"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/muac",
+                "code": "red",
+                "display": "Red"
+              }
+            }
+          ],
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "radio-button"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "vitamin-a",
+          "text": "Has the child had vitamin A?",
+          "type": "boolean"
+        },
+        {
+          "linkId": "deworming",
+          "text": "Has the child been dewormed?",
+          "type": "boolean"
+        },
+        {
+          "linkId": "visits-up-to-date",
+          "text": "Is the child up to date with clinic visits?",
+          "type": "boolean"
+        },
+        {
+          "linkId": "has-symptoms",
+          "text": "Does the child have any symptoms?",
+          "type": "boolean"
+        },
+        {
+          "linkId": "symptoms",
+          "text": "What are the symptoms?",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "has-symptoms",
+              "operator": "=",
+              "answerBoolean": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+2. Click **Save all** and wait for `BUILD OK`.
+3. On your phone, reload the app and open Amina. The Monthly visits card now has a **Record visit** button. Tap it and fill in the form. Answer yes to symptoms to see the extra question appear. Tap Review, then Submit.
+4. Visit 1 now says Done.
+
+![Screenshot: the visit form](screenshots/08-visit-form.png)
+
+## 9. Change how the visits look
+
+*How it works:* the same as the patient card in step 3. The visits card is drawn from a configuration file, so you change the screen by changing the file.
+
+1. Click **Insert** on the block below. It creates `configs/Binary-VisitItemConfig.json`.
+
+<!-- codelab-insert file="shared/src/commonMain/composeResources/files/configs/Binary-VisitItemConfig.json" create="true" -->
+```json
+{
+  "resourceType": "http://ohs.dev/StructureDefinition/ViewConfig",
+  "viewType": "VisitItem",
+  "property": [
+    {
+      "name": "heading",
+      "type": "string",
+      "valueString": "Monthly visits"
+    },
+    {
+      "name": "showDueDate",
+      "type": "boolean",
+      "valueBoolean": true
+    },
+    {
+      "name": "showStatus",
+      "type": "boolean",
+      "valueBoolean": true
+    },
+    {
+      "name": "highlightOverdue",
+      "type": "boolean",
+      "valueBoolean": true
+    }
+  ]
+}
+```
+
+2. Change `heading` to `Child visits`. Change `highlightOverdue` from `true` to `false`.
+3. Click **Save all**, wait for `BUILD OK`, and reload the app on your phone. The card has the new heading, and Overdue no longer shows in red.
+
+![Screenshot: the visits card changed](screenshots/09-visits-config.png)
+
+## 10. See the visits at the clinic
+
+1. On your phone, open the menu and tap Sync now.
+2. In the nurse browser, tap Sync now, and open Amina.
+3. The nurse sees the Monthly visits card with Visit 1 done. There is no Record visit button, because the nurse reads and does not edit.
+
+![Screenshot: the nurse view of the visits](screenshots/10-nurse-visits.png)
+
 ## Stretch
 
 Make a card that has been changed after signing. The app should refuse it.
 
 ```
-gen-dvc --name "Amina Otieno" --dob 2026-11-20 --vaccine hepb,bcg --tamper
+gen-dvc --name "Amina Otieno" --dob 2026-09-15 --vaccine hepb,bcg --tamper
 ```
 
 ## If you fall behind
 
-Type one of these in the **Terminal** tab. The first three put your three files in the state they have at the end of that step. The app rebuilds. Your own versions are copied to `~/backups` first.
+Type one of these in the **Terminal** tab. The first rows put your files in the state they have at the end of that step. The app rebuilds. Your own versions are copied to `~/backups` first.
 
 | Type | What happens |
 |---|---|
 | `step 1` | The new question is in the form |
 | `step 2` | Step 1, and the new dose is in the schedule |
 | `step 3` | Steps 1 and 2, and the card settings are changed |
-| `step reset` | All three files go back to how they started |
+| `step 7` | Steps 1 to 3, and the visit plan has visits 1 and 2 |
+| `step 8` | Steps 1 to 3, and the plan has five visits and the visit form is there |
+| `step 9` | Steps 1 to 3, and the visits card settings are there |
+| `step reset` | All your files go back to how they started, and the files you created are removed |
 
 Still stuck? Ask your instructor. The whole lab can be reset with `./lab-init.sh --reset`.

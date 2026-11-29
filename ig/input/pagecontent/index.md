@@ -29,6 +29,7 @@ This is **not** the full guide. It is a small slice of the [SMART Trust demo imp
 3. Change how the patient card looks by editing a view configuration.
 4. Scan the simulated card. Every dose on it is marked as given.
 5. Sync, then sign in as the nurse and see the same child and doses.
+6. Add a second workflow of your own: a monthly visit plan and a short visit form. Record a visit, change how the visits card looks, and see it at the clinic.
 
 The course manual that goes with the lab has the exact steps. This guide is the reference behind them.
 

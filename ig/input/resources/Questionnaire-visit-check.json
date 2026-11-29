@@ -1,0 +1,169 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "visit-check",
+  "url": "http://nawi.ke/fhir/onesa-immunization/Questionnaire/visit-check",
+  "name": "VisitCheck",
+  "title": "Record a visit",
+  "status": "draft",
+  "subjectType": [
+    "Patient"
+  ],
+  "contained": [
+    {
+      "resourceType": "Encounter",
+      "id": "visit-encounter-template",
+      "status": "finished",
+      "class": {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        "code": "AMB",
+        "display": "ambulatory"
+      },
+      "type": [
+        {
+          "coding": [
+            {
+              "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/onesa-visit",
+              "code": "routine-visit",
+              "display": "Routine child visit"
+            }
+          ],
+          "text": "Routine child visit"
+        }
+      ],
+      "period": {
+        "_start": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-templateExtractValue",
+              "valueExpression": {
+                "language": "text/fhirpath",
+                "expression": "item.where(linkId='visit-date').answer.value.first()"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "item": [
+    {
+      "linkId": "visit",
+      "text": "Record a visit",
+      "type": "group",
+      "repeats": false,
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-extractAllocateId",
+          "valueString": "visitId"
+        },
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-templateExtract",
+          "extension": [
+            {
+              "url": "template",
+              "valueReference": {
+                "reference": "#visit-encounter-template"
+              }
+            },
+            {
+              "url": "fullUrl",
+              "valueString": "'urn:uuid:' + %visitId"
+            }
+          ]
+        }
+      ],
+      "item": [
+        {
+          "linkId": "visit-date",
+          "text": "Date of visit",
+          "type": "date",
+          "required": true,
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/entryFormat",
+              "valueString": "d/M/y"
+            }
+          ]
+        },
+        {
+          "linkId": "immunized",
+          "text": "Has the child had all the vaccines due so far?",
+          "type": "boolean"
+        },
+        {
+          "linkId": "muac",
+          "text": "MUAC colour",
+          "type": "choice",
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/muac",
+                "code": "green",
+                "display": "Green"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/muac",
+                "code": "yellow",
+                "display": "Yellow"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "http://nawi.ke/fhir/onesa-immunization/CodeSystem/muac",
+                "code": "red",
+                "display": "Red"
+              }
+            }
+          ],
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "radio-button"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "vitamin-a",
+          "text": "Has the child had vitamin A?",
+          "type": "boolean"
+        },
+        {
+          "linkId": "deworming",
+          "text": "Has the child been dewormed?",
+          "type": "boolean"
+        },
+        {
+          "linkId": "visits-up-to-date",
+          "text": "Is the child up to date with clinic visits?",
+          "type": "boolean"
+        },
+        {
+          "linkId": "has-symptoms",
+          "text": "Does the child have any symptoms?",
+          "type": "boolean"
+        },
+        {
+          "linkId": "symptoms",
+          "text": "What are the symptoms?",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "has-symptoms",
+              "operator": "=",
+              "answerBoolean": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

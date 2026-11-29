@@ -6,6 +6,7 @@ The codelab runs two business processes. Each is a cut-down version of a process
 |---|---|---|---|
 | Register a child and record a card | Community | Community health worker | [Register at the community](community-registration.html) |
 | See the record | Facility | Nurse | [See the record at the facility](facility-view.html) |
+| Record a monthly visit | Community | Community health worker | [Monthly visits](routine-visits.html) |
 
 A third page, [Decision logic](decision-logic.html), explains the rules both processes lean on: which dose is due when, and how a vaccine on a foreign card becomes a dose in the Onesa schedule.
 
@@ -13,8 +14,8 @@ A third page, [Decision logic](decision-logic.html), explains the rules both pro
 
 | Actor | Signs in as | Reads | Writes |
 |---|---|---|---|
-| Community health worker | `chw` | Patients, schedule | Patient, Immunization |
-| Nurse | `nurse` | Patients, schedule, Immunization | Nothing (read only) |
+| Community health worker | `chw` | Patients, schedule, visits | Patient, Immunization, Encounter |
+| Nurse | `nurse` | Patients, schedule, Immunization, Encounter | Nothing (read only) |
 | The app | Either | Questionnaire, PlanDefinition, ConceptMap | QuestionnaireResponse, Patient, Immunization |
 | The server | n/a | Everything synced to it | Everything synced to it |
 
