@@ -58,7 +58,8 @@ The editor runs from a private image, `ghcr.io/nawitech/crossborder-codelab-work
 | `backend/` | The Keycloak realm, the HAPI config, the gateway build and the seed script |
 | `nginx/` | The front and the start page |
 | `course-manual.md` | The learner manual. Screenshot placeholders are in `screenshots/`. |
-| `tools/` | `build-image.sh`, and `manual-to-html.py` |
+| `heropa-intro.md` | The Overview and Get set up sections of the Heropa course. `heropa-html/` is made from it. |
+| `tools/` | `build-image.sh`, and `manual-to-html.py`, which makes `heropa-html/` from `heropa-intro.md` |
 | `HANDOFF.md` | What to check when testing the whole lab on a laptop |
 
 ## Runbook: build the course in Heropa
@@ -188,7 +189,14 @@ Stop the environment in Heropa if it asks.
    * Template: `Crossborder Immunization`
    * Policy: `OHS Player`
    * Disk: 40 GB
-2. Keep the course in Draft until the test passes, then publish it.
+2. Under **Content**, add a Lab Guide named `Crossborder Immunization`. Paste each file of `heropa-html/sections/` as one section, in order: `00-overview.html`, then `01-get-set-up.html`. The steps themselves are not in Heropa. The Editor shows `course-manual.md` one step at a time.
+3. Keep the course in Draft until the test passes, then publish it.
+
+Regenerate the HTML after any change to `heropa-intro.md`.
+
+```bash
+python3 tools/manual-to-html.py
+```
 
 ### 7. Test as a learner
 

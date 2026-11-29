@@ -6,6 +6,8 @@ Follow the steps in order. Your instructor will explain as you go.
 
 This lab is a taste, not a full course. Each of the three edits below uses an idea you have met already. The form comes from the structured data capture codelab. The schedule comes from the FHIR engine codelab, where you saw plans and workflows. The screen settings are explained on the Views page of the guide this lab belongs to. Here you change one small thing in each and watch it work on a real phone. Afterwards you can go much further with any of them on your own.
 
+The lab has two parts. Steps 0 to 6 are part 1: you register a child, see the schedule, scan the card and see the result at the clinic. Steps 7 to 10 are part 2: you add a workflow of your own, a monthly visit plan with a short visit form and a card that shows the visits, and see the visits at the clinic.
+
 If you change more than one file, click **Save all** at the bottom of the editor. Saving starts a build.
 
 ## 0. Open both screens

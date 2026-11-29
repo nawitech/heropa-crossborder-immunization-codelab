@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Turns course-manual.md into HTML to paste into a Heropa course.
+"""Turns heropa-intro.md into HTML to paste into a Heropa course.
+
+The Heropa course carries two sections, Overview and Get set up. Everything
+after that is done in the Editor, where the guide shows course-manual.md one
+step at a time, so the manual is not converted here.
 
 Heropa's editor keeps inline styles and drops classes and stylesheets, so
 every style is written on the element itself. The output goes to heropa-html,
-as one whole page and as one file for each section. A further file,
-get-started.html, holds everything up to the end of Get the code and start a
-FHIR server, and closes by sending the learner to the Guide in the Editor for
-the remaining steps.
+as one whole page and as one file for each section.
 
-Run it from the repository root after every change to the manual.
+Run it from the repository root after every change to heropa-intro.md.
 
     python3 tools/manual-to-html.py
 
@@ -16,6 +17,7 @@ It needs the markdown-it-py package, which Ubuntu ships as
 python3-markdown-it.
 """
 
+import base64
 import html
 import pathlib
 import re
@@ -25,11 +27,11 @@ import sys
 from markdown_it import MarkdownIt
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "course-manual.md"
+SOURCE = ROOT / "heropa-intro.md"
 OUT = ROOT / "heropa-html"
 
 TABLE = "border-collapse: collapse; width: 100%; margin-bottom: 16px;"
-TH = "border: 1px solid #333; padding: 8px; text-align: left; background: #f5f5f5;"
+TH = "border: 1px solid #4b3a8c; padding: 8px; text-align: left; background: #4b3a8c; color: #ffffff;"
 TD = "border: 1px solid #333; padding: 8px;"
 PRE = "background: #f6f8fa; border: 1px solid #ddd; padding: 12px; overflow-x: auto; white-space: pre;"
 # Heropa's own stylesheet lets text inside code wrap, which joins the lines of
@@ -37,26 +39,11 @@ PRE = "background: #f6f8fa; border: 1px solid #ddd; padding: 12px; overflow-x: a
 CODE = "white-space: pre; font-family: monospace;"
 IMG = "max-width: 100%; height: auto; border: 1px solid #ddd;"
 NOTE = "border-left: 4px solid #4a90d9; background: #eef5fc; padding: 8px 12px;"
-WARN = "border-left: 4px solid #e0a800; background: #fff8e1; padding: 8px 12px;"
 DONE = "border-left: 4px solid #2e7d32; background: #e8f5e9; padding: 8px 12px;"
 
-# Paragraphs that open with one of these bold sentences get the amber style,
-# because a learner who misses them goes wrong. Any other paragraph that opens
-# with a bold sentence gets the blue one.
-WARNINGS = ("The addresses and password in this manual are examples only.",)
-
-# The last section that goes into get-started.html. From the next section on,
-# the learner works in the Editor and reads the Guide there.
-START_ENDS_WITH = "Get the code and start a FHIR server"
-CONTINUE = f"""<h2>Continue in the Editor</h2>
-<p style="{DONE}"><strong>Your lab is ready, and the rest of this guide is in the Editor.</strong> Every step from step 3 on is there, and so is the troubleshooting list. They are not on this page.</p>
-<ol>
-<li>Go to the browser tab that shows the Editor.</li>
-<li>Look at the <strong>Guide</strong> area on the right. It shows this same guide, one step at a time.</li>
-<li>Click <strong>Next</strong> until you reach step 3, or pick step 3 from the list between <strong>Back</strong> and <strong>Next</strong>.</li>
-</ol>
-<p>If the Guide area is not there, click <strong>Guide</strong> in the bar at the very bottom of the Editor. In reduced mode the same button opens the guide as plain text.</p>
-"""
+# A paragraph that opens with a bold sentence is a callout. These openings get
+# the green style. Any other gets the blue one.
+GREEN = ("Your lab is ready, and the steps are in the Editor.",)
 
 
 def plain(fragment):
@@ -80,18 +67,10 @@ def convert(markdown):
 
     # A paragraph that opens with a bold sentence is a callout.
     def callout(match):
-        lead = plain(match.group(1))
-        style = WARN if lead in WARNINGS else NOTE
+        style = DONE if plain(match.group(1)) in GREEN else NOTE
         return f'<p style="{style}"><strong>{match.group(1)}</strong> '
 
     page = re.sub(r"<p><strong>((?:(?!</strong>).)*\.)</strong> ", callout, page)
-
-    # The first paragraph of the closing section is the one green callout.
-    page = re.sub(
-        r"(<h2>[^<]*Congratulations[^<]*</h2>\s*)<p>",
-        rf'\1<p style="{DONE}">',
-        page,
-    )
 
     # Bold marks things to click. The name of another section is a reference,
     # which goes in italics.
@@ -106,7 +85,30 @@ def convert(markdown):
     page = re.sub(r"<th(?: style=\"[^\"]*\")?>", f'<th style="{TH}">', page)
     page = re.sub(r"<td(?: style=\"[^\"]*\")?>", f'<td style="{TD}">', page)
     page = re.sub(r"<pre><code(?: class=\"[^\"]*\")?>", f'<pre style="{PRE}"><code style="{CODE}">', page)
+
+    # The diagram and the logo are files that sit in guide-images. Heropa has no
+    # place to host them, so each one is written into the page as a data address.
+    def picture(match):
+        name = pathlib.Path(match.group(1)).name
+        data = base64.b64encode((ROOT / "guide-images" / name).read_bytes()).decode()
+        kind = "svg+xml" if name.endswith(".svg") else "png"
+        return f'<img src="data:image/{kind};base64,{data}" {match.group(2)}'
+
+    page = re.sub(r'<img src="images/([^"]+)" ([^>]*?)(?= ?/?>)', picture, page)
     page = re.sub(r"<img ([^>]*?) ?/?>", rf'<img \1 style="{IMG}" />', page)
+    return page
+
+
+# Heading colours from the Open Health Stack identity: the top level is the
+# deep purple, the second level the logo purple, the third its teal.
+HEADINGS = {"h1": "#4b3a8c", "h2": "#625cab", "h3": "#43799b", "h4": "#413b75"}
+
+
+def paint(page):
+    """Writes the heading colours on the elements. Done last, because the
+    section split looks for a bare <h2>."""
+    for tag, colour in HEADINGS.items():
+        page = page.replace(f"<{tag}>", f'<{tag} style="color: {colour};">')
     return page
 
 
@@ -115,33 +117,29 @@ def slug(title):
 
 
 def main():
-    source = SOURCE.read_text(encoding="utf-8")
-    # These lines tell the Guide in the Editor where its Insert button puts a
-    # block. They mean nothing on a Heropa page.
-    source = re.sub(r"^[ \t]*<!--\s*codelab-insert\b.*?-->[ \t]*\n", "", source, flags=re.M)
-    page = convert(source)
+    page = convert(SOURCE.read_text(encoding="utf-8"))
 
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "sections").mkdir(parents=True)
-    (OUT / "course-manual.html").write_text(page, encoding="utf-8")
+    (OUT / "lab-guide.html").write_text(paint(page), encoding="utf-8")
 
     # One file for each part that starts at a second level heading. The part
-    # before the first one holds the title and the introduction.
-    parts = re.split(r"(?=<h2>)", page)
+    # before the first one holds the logo, the title and the opening
+    # paragraphs. It joins the first section, so the course starts with an
+    # Overview that carries the introduction.
+    parts = [part for part in re.split(r"(?=<h2>)", page) if part.strip()]
+    if len(parts) > 1 and not parts[0].lstrip().startswith("<h2>"):
+        parts[1] = parts[0].rstrip() + "\n" + parts[1]
+        parts = parts[1:]
     for number, part in enumerate(parts):
-        heading = re.match(r"<h2>(.*?)</h2>", part)
-        title = plain(heading.group(1)) if heading else "introduction"
-        title = re.sub(r"^\d+\.\s+", "", title)
+        heading = re.search(r"<h2>(.*?)</h2>", part)
+        title = re.sub(r"^\d+\.\s+", "", plain(heading.group(1)))
         name = f"{number:02d}-{slug(title)}.html"
-        (OUT / "sections" / name).write_text(part.strip() + "\n", encoding="utf-8")
+        (OUT / "sections" / name).write_text(paint(part.strip()) + "\n", encoding="utf-8")
         print(f"  sections/{name}")
-        if title == START_ENDS_WITH:
-            start = "".join(parts[: number + 1]).strip() + "\n" + CONTINUE
-            (OUT / "get-started.html").write_text(start, encoding="utf-8")
-            print("  get-started.html")
 
-    print(f"Wrote {OUT.relative_to(ROOT)}/course-manual.html and {len(parts)} sections")
+    print(f"Wrote {OUT.relative_to(ROOT)}/lab-guide.html and {len(parts)} sections")
 
 
 if __name__ == "__main__":
