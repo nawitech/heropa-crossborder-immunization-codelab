@@ -23,8 +23,12 @@ jobs:
           mkdir -p input-cache input/fsh
           command -v sushi || npm install -g fsh-sushi
           sushi .
+          # Pin the newest released template so the publisher does not depend on the CI build server
+          TV=$(curl -fsSL https://packages.fhir.org/fhir.base.template | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d)["dist-tags"].latest))')
+          echo "Using fhir.base.template#$TV"
+          sed -i "s/^template = .*/template = fhir.base.template#$TV/" ig.ini
           curl -fsSL -o input-cache/publisher.jar https://github.com/HL7/fhir-ig-publisher/releases/latest/download/publisher.jar
-          java -Xmx3g -jar input-cache/publisher.jar -ig .
+          java -Xmx3g -jar input-cache/publisher.jar -ig . -trust-template fhir.base.template
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ig/output
