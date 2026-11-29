@@ -6,6 +6,9 @@
 
 FROM eclipse-temurin:21-jdk
 
+LABEL org.opencontainers.image.source="https://github.com/nawitech/heropa-crossborder-immunization-codelab"
+LABEL org.opencontainers.image.description="Learner workspace for the Crossborder Immunization codelab"
+
 ARG CODE_SERVER_VERSION=4.145.2
 # The OHS Player Client application. Pin PLAYER_REF to a commit once the lab
 # changes in the app (Patients entry, registration form, scanner) are in.

@@ -20,10 +20,10 @@ name: crossborder-codelab
 
 services:
   workspace:
-    build:
-      context: .
-      dockerfile: workspace/Dockerfile
-    image: crossborder-codelab-workspace:local
+    # Built on a laptop and pushed to a private registry, because the app code
+    # it holds is not published. See tools/build-image.sh. For a local test,
+    # build with LOCAL=1 and set WORKSPACE_IMAGE=crossborder-codelab-workspace:local.
+    image: ${WORKSPACE_IMAGE:-ghcr.io/nawitech/crossborder-codelab-workspace:latest}
     container_name: crossborder-workspace
     init: true
     restart: unless-stopped

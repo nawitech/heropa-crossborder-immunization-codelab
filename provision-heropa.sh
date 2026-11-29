@@ -87,6 +87,19 @@ preflight() {
     [ "$mem_gb" -ge 7 ] \
         || warn "this VM has about ${mem_gb} GB of memory. A build peaks near 6 GB, so 8 GB is the smallest size this lab expects."
 
+    # A 2 GB swap file, kept across reboots, as a cushion when the Gradle build
+    # and the backend run together on 8 GB.
+    if [ -z "$(swapon --show --noheadings)" ]; then
+        log "adding a 2 GB swap file"
+        fallocate -l 2G /swapfile
+        chmod 600 /swapfile
+        mkswap /swapfile >/dev/null
+        swapon /swapfile
+        grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    else
+        log "swap is already on"
+    fi
+
     log "updating the package index"
     "${APT[@]}" update
 
@@ -158,11 +171,32 @@ build_images() {
         fi
     done
 
-    # The build clones the codelab, downloads every dependency and compiles the
-    # app twice, so the first run takes around fifteen minutes. Later runs come
-    # from the layer cache.
-    log "building the workspace image"
-    docker build -t crossborder-codelab-workspace:local -f "$SCRIPT_DIR/workspace/Dockerfile" "$SCRIPT_DIR"
+    # The workspace image is built elsewhere and held in a private registry.
+    # Give a read-only token as GHCR_USER and GHCR_TOKEN to pull it. A token
+    # left in the saved template would stay readable, so the login is removed
+    # again straight after the pull.
+    local workspace_image="${WORKSPACE_IMAGE:-ghcr.io/nawitech/crossborder-codelab-workspace:latest}"
+    if docker image inspect "$workspace_image" >/dev/null 2>&1; then
+        log "image $workspace_image is already pulled"
+    else
+        if [ -n "${GHCR_USER:-}" ] && [ -n "${GHCR_TOKEN:-}" ]; then
+            log "signing in to ghcr.io as $GHCR_USER"
+            printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+        fi
+        log "pulling the workspace image $workspace_image"
+        if ! docker pull "$workspace_image"; then
+            if [ -d "$SCRIPT_DIR/player-local/player-reference" ]; then
+                # A copy of the app was put next to this script by hand. This is
+                # the slow way, around fifteen minutes on the lab VM.
+                warn "The image could not be pulled. Building it from player-local instead."
+                docker build -t "$workspace_image" -f "$SCRIPT_DIR/workspace/Dockerfile" "$SCRIPT_DIR"
+            else
+                warn "The workspace image could not be pulled. It is private, so run this again with GHCR_USER and GHCR_TOKEN set: GHCR_USER=name GHCR_TOKEN=token sudo -E ./provision-heropa.sh"
+                exit 1
+            fi
+        fi
+        docker logout ghcr.io >/dev/null 2>&1 || true
+    fi
 
     log "building the FHIR gateway image"
     docker build -t crossborder-fhir-gateway:local -f "$SCRIPT_DIR/backend/Dockerfile.gateway" "$SCRIPT_DIR/backend"
