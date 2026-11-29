@@ -20,7 +20,9 @@ jobs:
       - name: Build the IG
         working-directory: ig
         run: |
-          mkdir -p input-cache
+          mkdir -p input-cache input/fsh
+          command -v sushi || npm install -g fsh-sushi
+          sushi .
           curl -fsSL -o input-cache/publisher.jar https://github.com/HL7/fhir-ig-publisher/releases/latest/download/publisher.jar
           java -Xmx3g -jar input-cache/publisher.jar -ig .
       - uses: actions/upload-pages-artifact@v3
