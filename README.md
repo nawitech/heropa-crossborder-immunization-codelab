@@ -57,7 +57,7 @@ The editor runs from a private image, `ghcr.io/nawitech/crossborder-codelab-work
 | `workspace/` | The image: Dockerfile, the lab commands, the editor settings, the guide extension, the `step` solutions |
 | `backend/` | The Keycloak realm, the HAPI config, the gateway build and the seed script |
 | `nginx/` | The front and the start page |
-| `course-manual.md` | The learner manual. Screenshot placeholders are in `screenshots/`. |
+| `course-manual.md` | The learner manual, mounted into the Editor, so a `git pull` on the VM updates it |
 | `heropa-intro.md` | The Overview and Get set up sections of the Heropa course. `heropa-html/` is made from it. |
 | `tools/` | `build-image.sh`, and `manual-to-html.py`, which makes `heropa-html/` from `heropa-intro.md` |
 | `HANDOFF.md` | What to check when testing the whole lab on a laptop |

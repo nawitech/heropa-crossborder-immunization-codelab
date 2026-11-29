@@ -19,8 +19,6 @@ You need two screens. The health worker is on your phone. The nurse is in your b
 
 Both lists are empty. That is right.
 
-![Screenshot: the start page with the QR code](screenshots/00-start-page.png)
-
 ## 1. Add a question to the registration form
 
 *How it works:* the form is a FHIR Questionnaire. When you submit it, the app reads the answers and builds the Patient from them, using a template inside the form. That is structured data capture and extraction, so nobody types the same data twice.
@@ -31,8 +29,6 @@ Both lists are empty. That is right.
 4. Save with `Ctrl+S`.
 5. Wait for `BUILD OK` in the Build log.
 
-![Screenshot: the question copied in the editor](screenshots/01-add-question.png)
-
 ## 2. Add a dose to the schedule
 
 *How it works:* the schedule is a PlanDefinition. It is a plan: a list of actions, each with a timing. The app works out when each dose is due from the child's date of birth. This is the workflow idea in its simplest form.
@@ -42,8 +38,6 @@ Both lists are empty. That is right.
 3. Change the copy: `id` to `xxu-epi-mr-2`, the title to `Measles and rubella 2`, the code to `XXU-EPI-MR-2`, and the age to `15` months.
 4. Save and wait for `BUILD OK`.
 
-![Screenshot: the new dose in the schedule file](screenshots/02-add-dose.png)
-
 ## 3. Change how a child looks in the list
 
 *How it works:* nothing about this screen is written in code. A configuration file says what the card shows, and the app draws the screen from it. Change the file and the screen follows.
@@ -52,8 +46,6 @@ Both lists are empty. That is right.
 2. Find `showGender` and change `true` to `false`.
 3. Find `padding` and change `16.0` to `28.0`.
 4. Save and wait for `BUILD OK`.
-
-![Screenshot: the card settings in the editor](screenshots/03-card-config.png)
 
 ## 4. Register the child
 
@@ -66,8 +58,6 @@ Both lists are empty. That is right.
    - Date of birth: `15/09/2026`
 3. Tap Review, then Submit. Open Amina. Her vaccine schedule is there, with your new dose.
 
-![Screenshot: the registration form on the phone](screenshots/04-register.png)
-
 ## 5. Scan the card
 
 1. In the editor, open the terminal and run:
@@ -79,8 +69,6 @@ Both lists are empty. That is right.
 2. On your phone, in Amina's profile, tap Scan vaccination card. Point the camera at the QR code in the terminal.
 3. The app says the card is genuine. Hep B and BCG now show as given.
 
-![Screenshot: the QR code in the terminal](screenshots/05-scan.png)
-
 No camera? Copy the `HC1:` text under the code and paste it into the app.
 
 ## 6. See it at the clinic
@@ -88,8 +76,6 @@ No camera? Copy the `HC1:` text under the code and paste it into the app.
 1. In the nurse browser, look at the list. It is still empty.
 2. On your phone, open the menu at the top left and tap Sync now. Wait for it to finish.
 3. In the nurse browser, do the same. Amina appears, with the two doses given.
-
-![Screenshot: the nurse view with Amina](screenshots/06-nurse.png)
 
 ## 7. Add a monthly visit plan
 
@@ -165,8 +151,6 @@ No camera? Copy the `HC1:` text under the code and paste it into the app.
 2. Add the other three visits. Copy the last action and paste it after itself. Change `id` to `xxu-visit-3`, the title to `Visit 3`, the code to `XXU-VISIT-3` and the age `value` to `3`. Do the same for visits 4 and 5.
 3. Click **Save all** and wait for `BUILD OK`.
 4. On your phone, reload the app and open Amina. A **Monthly visits** card lists five visits. The first two say Overdue, because Amina is about eleven weeks old.
-
-![Screenshot: the monthly visits card](screenshots/07-visits-card.png)
 
 ## 8. Add a visit form
 
@@ -351,8 +335,6 @@ No camera? Copy the `HC1:` text under the code and paste it into the app.
 3. On your phone, reload the app and open Amina. The Monthly visits card now has a **Record visit** button. Tap it and fill in the form. Answer yes to symptoms to see the extra question appear. Tap Review, then Submit.
 4. Visit 1 now says Done.
 
-![Screenshot: the visit form](screenshots/08-visit-form.png)
-
 ## 9. Change how the visits look
 
 *How it works:* the same as the patient card in step 3. The visits card is drawn from a configuration file, so you change the screen by changing the file.
@@ -392,15 +374,11 @@ No camera? Copy the `HC1:` text under the code and paste it into the app.
 2. Change `heading` to `Child visits`. Change `highlightOverdue` from `true` to `false`.
 3. Click **Save all**, wait for `BUILD OK`, and reload the app on your phone. The card has the new heading, and Overdue no longer shows in red.
 
-![Screenshot: the visits card changed](screenshots/09-visits-config.png)
-
 ## 10. See the visits at the clinic
 
 1. On your phone, open the menu and tap Sync now.
 2. In the nurse browser, tap Sync now, and open Amina.
 3. The nurse sees the Monthly visits card with Visit 1 done. There is no Record visit button, because the nurse reads and does not edit.
-
-![Screenshot: the nurse view of the visits](screenshots/10-nurse-visits.png)
 
 ## Stretch
 
